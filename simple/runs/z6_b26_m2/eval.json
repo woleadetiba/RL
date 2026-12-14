@@ -1,0 +1,30 @@
+{
+  "DQN": {
+    "lost_pct": 4.01,
+    "moved": 13.43,
+    "net": 115.15,
+    "served": 117.83,
+    "lost": 4.92
+  },
+  "Do nothing": {
+    "lost_pct": 18.29,
+    "moved": 0.0,
+    "net": 99.9,
+    "served": 99.9,
+    "lost": 22.37
+  },
+  "Random": {
+    "lost_pct": 27.86,
+    "moved": 44.4,
+    "net": 80.38,
+    "served": 89.26,
+    "lost": 34.47
+  },
+  "Forecast rule": {
+    "lost_pct": 4.19,
+    "moved": 12.73,
+    "net": 114.95,
+    "served": 117.5,
+    "lost": 5.14
+  }
+}

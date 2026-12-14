@@ -1,0 +1,7 @@
+{
+  "run": "z10_b60_m4",
+  "zones": 10,
+  "bikes": 60,
+  "move_size": 4,
+  "created": "earlier (imported)"
+}

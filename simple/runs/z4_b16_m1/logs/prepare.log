@@ -1,0 +1,31 @@
+$ .venv/bin/python pipeline.py prepare --zones 4 --bikes 16 --move 1
+Run folder: /Users/oluwoleadetiba/Projects/RL/simple/runs/z4_b16_m1
+Loading pickle (takes a minute)...
+
+Saved /Users/oluwoleadetiba/Projects/RL/simple/runs/z4_b16_m1/zones.npz: 261 weekdays, 2016-09-30 .. 2017-09-29
+Trips that start and end inside our zones: 100.0%
+Demand scale: 1 toy rental = 605 real trips
+
+Zone 0 (Z1): 224 stations, centre [ 40.687 -73.979], e.g. ['Broadway & Battery Pl', 'South St & Gouverneur Ln', 'Hanson Pl & Ashland Pl']
+Zone 1 (Z2): 54 stations, centre [ 40.722 -74.055], e.g. ['Little West St & 1 Pl', 'West Thames St', 'Grove St PATH']
+Zone 2 (Z3): 282 stations, centre [ 40.732 -73.985], e.g. ['Pershing Square N', 'Broadway & E 22 St', 'E 17 St & Broadway']
+Zone 3 (Z4): 219 stations, centre [ 40.778 -73.959], e.g. ['Grand Army Plaza & Central Park S', 'Central Park S & 6 Ave', '1 Ave & E 68 St']
+
+Average daily rentals wanted (scaled): 77.4
+
+P(destination zone | origin zone):
+[[0.73  0.005 0.25  0.015]
+ [0.034 0.773 0.18  0.013]
+ [0.058 0.007 0.832 0.103]
+ [0.01  0.001 0.323 0.666]]
+
+Average scaled demand by hour (rows=hour, cols=zones):
+  00:00  [0.08 0.01 0.36 0.09]
+  03:00  [0.01 0.   0.05 0.01]
+  06:00  [0.24 0.06 1.4  0.42]
+  09:00  [0.77 0.12 3.44 1.01]
+  12:00  [0.44 0.07 2.14 0.77]
+  15:00  [0.51 0.07 2.55 0.96]
+  18:00  [1.05 0.19 5.26 1.45]
+  21:00  [0.37 0.06 1.54 0.43]
+wrote runs/z4_b16_m1/config.json

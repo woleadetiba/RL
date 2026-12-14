@@ -1,0 +1,12 @@
+# Virtual environments (any depth, incl. simple/.venv/)
+.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Raw dataset (2.2 GB, too large for git)
+simple/data/Bike_NYC.pkl

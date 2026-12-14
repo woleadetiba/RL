@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "bike-ui",
+      "runtimeExecutable": "/Users/oluwoleadetiba/Projects/RL/simple/.venv/bin/python",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "/Users/oluwoleadetiba/Projects/RL/simple/ui"],
+      "port": 8765
+    },
+    {
+      "name": "bike-workshop",
+      "runtimeExecutable": "/Users/oluwoleadetiba/Projects/RL/simple/.venv/bin/python",
+      "runtimeArgs": ["/Users/oluwoleadetiba/Projects/RL/simple/app/server.py"],
+      "port": 8766
+    }
+  ]
+}

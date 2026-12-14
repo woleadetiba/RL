@@ -1,0 +1,7 @@
+$ .venv/bin/python pipeline.py evaluate --run z4_b16_m1
+  DQN            lost   5.5% | moved   8.8 | net rentals/day   69.6
+  Do nothing     lost  15.0% | moved   0.0 | net rentals/day   64.0
+  Random         lost  20.8% | moved  22.1 | net rentals/day   55.7
+  Forecast rule  lost   4.2% | moved   6.5 | net rentals/day   71.2
+wrote runs/z4_b16_m1/eval.json
+wrote runs/z4_b16_m1/figures/learning_curve.png and comparison.png

@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike agent workshop</title>
+<meta name="claude:search" content="A local control panel for training bike-rebalancing reinforcement-learning agents in five steps: choose the number of zones and bikes, prepare the data, check baselines, choose the network's hidden layers and train a DQN while watching a diagram of its weights and a live learning curve, evaluate, and open the trained weights in a simulator. Each step shows the exact command it runs and the files it writes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#10201c,#e8f0ec);--mute:light-dark(#5b6b66,#9fb2ab);--line:light-dark(#dfe7e3,#22332e);--card:light-dark(#f4f8f6,#12211d);--acc:light-dark(#00463c,#e6f5c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:22px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--g);color:#fff}
+header p{color:var(--lime);margin:8px 0 0;max-width:75ch}
+.pick{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+header label{color:var(--lime)}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+select,input{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;width:100%}
+header select{background:#063b33;color:#fff;border-color:#2e7a6c;min-width:18em}
+button{border:0;padding:0 16px;font-weight:600;cursor:pointer;background:var(--g);color:#fff}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button.stop{background:var(--coral);color:#1a0f0c}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.path{font:14px ui-monospace,Menlo,monospace;color:var(--lime);overflow-wrap:anywhere;margin-top:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:clamp(16px,3vw,32px);align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.step{border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,2vw,22px);margin-bottom:18px;background:var(--bg)}
+.step.off{opacity:.55}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.num{color:var(--mute);font-weight:600;font-size:14px}
+.pill{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--card);color:var(--mute)}
+.pill.done{background:#d8f0c8;color:#174d12}.pill.run{background:var(--lime);color:var(--g)}.pill.fail{background:#ffd9d2;color:#7a1d0e}
+.why{color:var(--mute);margin:6px 0 12px;font-size:15px;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin-bottom:12px}
+.cmd{display:flex;gap:8px;align-items:stretch;margin:8px 0}
+.cmd code{flex:1;display:block;background:var(--card);border-radius:8px;padding:10px 12px;font:14px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{min-height:auto;padding:0 12px;font-size:14px}
+.files{list-style:none;padding:0;margin:6px 0 12px;font:13px/1.7 ui-monospace,Menlo,monospace}
+.files li::before{content:"not yet  ";color:var(--mute)}
+.files li.yes::before{content:"saved    ";color:#2f8f3a;font-weight:700}
+.files a{color:inherit}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:13px}
+tr.me td{font-weight:700}
+.scroll{overflow-x:auto}
+.bar{height:10px;background:var(--card);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--g);width:0}
+:root[data-theme=dark] .bar i{background:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i{background:var(--lime)}}
+#chart{width:100%;height:220px;display:block;margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.figs img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff}
+aside{position:sticky;top:16px}
+@media(max-width:980px){aside{position:static}}
+aside .step{background:var(--card)}
+#log{font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:60vh;overflow:auto;margin:8px 0 0;background:var(--bg);border-radius:8px;padding:10px}
+.netbox{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:6px 0 12px;background:var(--card)}
+#net{width:100%;height:460px;display:block;margin-top:6px}
+.preset{min-height:36px;padding:0 10px;font-size:14px}
+.msg{color:var(--coral);font-weight:600;font-size:14px;min-height:1.3em}
+.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Bike agent workshop</h1>
+  <p>Scale the problem up or down, retrain the agent, and use the weights it produces. Each step runs one command on this computer, shows it, and saves its files in the run's own folder.</p>
+  <div class="pick">
+   <label>Run<select id="runsel"></select></label>
+  </div>
+  <div class="path" id="where"></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap layout">
+  <div id="steps">
+
+   <section class="step" id="s1">
+    <div class="head"><h2><span class="num">Step 1 · </span>Choose the size and prepare the data</h2><span class="pill" id="p1"></span></div>
+    <p class="why">Groups the 820 stations into zones by location and scales real demand to your fleet, so each bike sees about 4.8 rentals a day. Takes about a minute (it reads the 2.2 GB dataset).</p>
+    <div class="grid">
+     <label>Zones (2–20)<input id="zones" type="number" min="2" max="20" value="8"></label>
+     <label>Bikes (4–400)<input id="bikes" type="number" min="4" max="400" value="40"></label>
+     <label>Bikes per truck move<input id="move" type="number" min="1" max="20" value="3"></label>
+    </div>
+    <div class="cmd"><code id="c1"></code><button class="alt" data-copy="c1">Copy</button></div>
+    <ul class="files" id="f1"></ul>
+    <div class="actions"><button id="b1">Prepare data</button><span class="note" id="n1"></span></div>
+   </section>
+
+   <section class="step" id="s2">
+    <div class="head"><h2><span class="num">Step 2 · </span>Check the baselines</h2><span class="pill" id="p2"></span></div>
+    <p class="why">Scores three simple policies on the 52 held-out test days: doing nothing, random moves, and a rule that is given the demand forecast. The agent should beat the first two and aim for the third. Takes under a minute.</p>
+    <div class="cmd"><code id="c2"></code><button class="alt" data-copy="c2">Copy</button></div>
+    <ul class="files" id="f2"></ul>
+    <div class="actions"><button id="b2">Run baselines</button></div>
+    <div class="scroll" id="r2"></div>
+   </section>
+
+   <section class="step" id="s3">
+    <div class="head"><h2><span class="num">Step 3 · </span>Train the agent</h2><span class="pill" id="p3"></span></div>
+    <p class="why">Trains a DQN on the training days. Every 250 episodes it scores the current agent on the test days, which draws the curve below. Retraining overwrites this run's weights.</p>
+    <div class="grid">
+     <label>Episodes (simulated days)<input id="episodes" type="number" min="250" max="200000" step="250" value="20000"></label>
+     <label>Hidden layers (units each, comma-separated)<input id="hidden" type="text" inputmode="numeric" value="128, 128"></label>
+     <label>Learning rate<input id="lr" type="number" min="0.000001" max="0.1" step="0.0001" value="0.0005"></label>
+    </div>
+    <div class="actions" style="margin:-2px 0 10px"><span class="note">Presets:</span>
+     <button class="alt preset" data-l="64">64</button><button class="alt preset" data-l="128, 128">128, 128</button>
+     <button class="alt preset" data-l="256, 256">256, 256</button><button class="alt preset" data-l="256, 128, 64">256, 128, 64</button></div>
+    <div class="netbox">
+     <div class="head"><b id="arch"></b><span class="pill" id="netsrc"></span></div>
+     <svg id="net" role="img" aria-label="Diagram of the neural network's layers and strongest connections"></svg>
+     <p class="note" id="netnote"></p>
+    </div>
+    <div class="note" id="est"></div>
+    <div class="cmd"><code id="c3"></code><button class="alt" data-copy="c3">Copy</button></div>
+    <ul class="files" id="f3"></ul>
+    <div class="actions"><button id="b3">Start training</button><button class="stop" id="stop" hidden>Stop</button><span class="note" id="n3"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <svg id="chart" role="img" aria-label="Test-day lost customers during training"></svg>
+   </section>
+
+   <section class="step" id="s4">
+    <div class="head"><h2><span class="num">Step 4 · </span>Evaluate</h2><span class="pill" id="p4"></span></div>
+    <p class="why">Compares the trained agent with the baselines on the same test-day customers, and draws the learning curve and the comparison chart.</p>
+    <div class="cmd"><code id="c4"></code><button class="alt" data-copy="c4">Copy</button></div>
+    <ul class="files" id="f4"></ul>
+    <div class="actions"><button id="b4">Evaluate</button></div>
+    <div class="scroll" id="r4"></div>
+    <div class="figs" id="figs"></div>
+   </section>
+
+   <section class="step" id="s5">
+    <div class="head"><h2><span class="num">Step 5 · </span>Use the weights</h2><span class="pill" id="p5"></span></div>
+    <p class="why">Packs the weights and test-day demand into one file the simulator can load, then opens the simulator with this agent. You can also ask the agent from the command line.</p>
+    <div class="cmd"><code id="c5"></code><button class="alt" data-copy="c5">Copy</button></div>
+    <ul class="files" id="f5"></ul>
+    <div class="actions"><button id="b5">Export</button><a id="open" href="#" target="_blank" rel="noopener"><button class="alt" id="openb" tabindex="-1">Open in simulator</button></a></div>
+    <p class="note" style="margin-top:14px">Ask the agent directly:</p>
+    <div class="cmd"><code id="c6"></code><button class="alt" data-copy="c6">Copy</button></div>
+   </section>
+  </div>
+
+  <aside>
+   <section class="step">
+    <div class="head"><h2>Running now</h2><span class="pill" id="pj"></span></div>
+    <div class="note" id="jobinfo">No job has run yet.</div>
+    <div class="msg" id="msg"></div>
+    <pre id="log"></pre>
+   </section>
+  </aside>
+ </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D = {runs: []}, J = {running: false}, polling = null, lastJobKey = "";
+
+const runId = () => `z${+$("zones").value}_b${+$("bikes").value}_m${+$("move").value}`;
+const cur = () => D.runs.find(r => r.run === runId());
+const py = () => D.python || ".venv/bin/python";
+const defMove = b => Math.max(1, Math.round(b * 2 / 26));
+let NET = null, netTick = 0;
+const layers = () => { const l = $("hidden").value.split(",").map(x => x.trim()).filter(Boolean).map(Number); return l.length >= 1 && l.length <= 4 && l.every(n => Number.isInteger(n) && n >= 8 && n <= 1024) ? l : null; };
+const shape = () => { const z = +$("zones").value, l = layers(); return l ? [24 + z, ...l, z * (z - 1) + 1] : null; };
+const nWeights = sz => sz.slice(1).reduce((t, o, i) => t + sz[i] * o + o, 0);
+
+function commands(){
+  const r = runId();
+  return {
+    c1: `${py()} pipeline.py prepare --zones ${+$("zones").value} --bikes ${+$("bikes").value} --move ${+$("move").value}`,
+    c2: `${py()} pipeline.py baselines --run ${r}`,
+    c3: `${py()} pipeline.py train --run ${r} --episodes ${+$("episodes").value} --hidden ${(layers() || ["?"]).join(",")} --lr ${+$("lr").value}`,
+    c4: `${py()} pipeline.py evaluate --run ${r}`,
+    c5: `${py()} pipeline.py export --run ${r}`,
+    c6: `${py()} use_agent.py --run ${r} --hour 8 --bikes ${evenSplit().join(" ")}`,
+  };
+}
+function evenSplit(){ const z = +$("zones").value, b = +$("bikes").value, out = Array(z).fill(Math.floor(b / z)); for (let i = 0; i < b % z; i++) out[i]++; return out; }
+
+const OUTS = {
+  f1: ["config.json", "zones.npz"], f2: ["baselines.json"], f3: ["dqn.npz", "training_log.npz", "train_config.json"],
+  f4: ["eval.json", "figures/learning_curve.png", "figures/comparison.png"], f5: ["model.json"],
+};
+function files(id){
+  const r = cur(), base = `runs/${runId()}/`;
+  $(id).innerHTML = OUTS[id].map(f => { const ok = r && r.files[f]; const t = esc(base + f); return `<li class="${ok ? "yes" : ""}">${ok && !f.endsWith(".npz") ? `<a href="/${t}" target="_blank" rel="noopener">${t}</a>` : t}</li>`; }).join("")
+    + `<li class="${r && r.files["config.json"] ? "yes" : ""}" style="list-style:none">${esc(base)}logs/ (one .log per step)</li>`;
+}
+
+function table(rows, me){
+  const keys = Object.keys(rows);
+  return `<table><tr><th>Policy</th><th>Customers lost</th><th>Bikes moved/day</th><th>Net rentals/day</th></tr>` + keys.map(k =>
+    `<tr class="${k === me ? "me" : ""}"><td>${esc(k)}</td><td>${(+rows[k].lost_pct).toFixed(1)}%</td><td>${(+rows[k].moved).toFixed(1)}</td><td>${(+rows[k].net).toFixed(1)}</td></tr>`).join("") + `</table>`;
+}
+
+function pill(id, state){ const t = {done: "Done", run: "Running", fail: "Failed", no: "Not yet"}[state]; $(id).textContent = t; $(id).className = "pill " + (state === "no" ? "" : state); }
+
+function render(){
+  const r = cur(), busy = J.running, c = commands();
+  for (const k in c) $(k).textContent = c[k];
+  Object.keys(OUTS).forEach(files);
+  $("where").textContent = `Run folder: ${D.runs_dir || "runs"}/${runId()}`;
+  const has = f => !!(r && r.files[f]);
+  const jobOn = s => J.run === runId() && J.step === s;
+  const st = (s, done) => jobOn(s) && J.running ? "run" : jobOn(s) && J.returncode ? "fail" : done ? "done" : "no";
+  pill("p1", st("prepare", has("zones.npz"))); pill("p2", st("baselines", has("baselines.json")));
+  pill("p3", st("train", has("dqn.npz"))); pill("p4", st("evaluate", has("eval.json"))); pill("p5", st("export", has("model.json")));
+  $("n1").textContent = r ? "This run exists; preparing again overwrites its data." : "New run.";
+  $("b1").disabled = busy; $("b2").disabled = busy || !has("zones.npz"); $("b3").disabled = busy || !has("zones.npz");
+  $("b3").disabled = $("b3").disabled || !layers();
+  $("b4").disabled = busy || !has("dqn.npz"); $("b5").disabled = busy || !has("dqn.npz");
+  ["s2", "s3"].forEach(s => $(s).classList.toggle("off", !has("zones.npz")));
+  ["s4", "s5"].forEach(s => $(s).classList.toggle("off", !has("dqn.npz")));
+  $("r2").innerHTML = r && r.baselines ? table(r.baselines) : "";
+  $("r4").innerHTML = r && r.eval ? table(r.eval, "DQN") : "";
+  $("figs").innerHTML = r && r.files["figures/comparison.png"] ? ["learning_curve", "comparison"].filter(f => r.files[`figures/${f}.png`]).map(f => `<img alt="${f.replace("_", " ")}" src="/runs/${esc(r.run)}/figures/${f}.png?t=${Date.now() >> 12}">`).join("") : "";
+  $("open").href = `/viewer/?model=/runs/${encodeURIComponent(runId())}/model.json`;
+  $("open").style.pointerEvents = has("model.json") ? "" : "none"; $("openb").disabled = !has("model.json");
+  $("n3").textContent = r && r.train_config ? `Last trained: ${r.train_config.episodes} episodes, hidden layers ${[].concat(r.train_config.hidden).join(", ")}, lr ${r.train_config.lr}${r.train_config.minutes ? `, ${r.train_config.minutes} min` : ""}.` : "";
+  const z = +$("zones").value, sz = shape();
+  if (sz){ const mins = +$("episodes").value * (4 * z + 0.0007 * nWeights(sz)) / 60000;
+    $("est").textContent = `Estimated time on this computer: about ${mins < 1 ? "1" : Math.round(mins)} min.`; }
+  else $("est").textContent = "Hidden layers: give 1 to 4 sizes between 8 and 1024, separated by commas, e.g. 128, 128.";
+  drawNet();
+  renderJob();
+  drawCurve();
+}
+
+function renderJob(){
+  if (!J.step){ pill("pj", "no"); $("pj").textContent = "Idle"; return; }
+  pill("pj", J.running ? "run" : J.returncode ? "fail" : "done");
+  if (!J.running) $("pj").textContent = J.returncode ? `Failed (code ${J.returncode})` : "Finished";
+  $("jobinfo").innerHTML = `<b>${esc(J.step)}</b> for <b>${esc(J.run)}</b>, ${J.elapsed}s<br>Log saved to <code>${esc(J.log_path)}</code>`;
+  const box = $("log"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+  box.textContent = J.log || ""; if (atEnd) box.scrollTop = box.scrollHeight;
+  $("stop").hidden = !(J.running && J.step === "train");
+}
+
+// live curve while this run trains, otherwise the curve saved from its last training
+function drawCurve(){
+  const r = cur();
+  if (J.step === "train" && J.run === runId() && (J.running || !(r && r.train_points))) return drawTrain(J.points || [], J.total || 1, J.running);
+  if (r && r.train_points && r.train_points.length) return drawTrain(r.train_points, r.train_points[r.train_points.length - 1][0]);
+  $("prog").style.width = "0"; $("chart").innerHTML = "";
+}
+function drawTrain(pts, total, live){
+  const last = pts.length ? pts[pts.length - 1][0] : 0;
+  $("prog").style.width = `${Math.min(100, 100 * last / total)}%`;
+  if (live && pts.length > 1){
+    const rate = J.elapsed / last, left = Math.round((total - last) * rate / 60);
+    $("n3").textContent = `Episode ${last.toLocaleString()} of ${total.toLocaleString()}, about ${left} min left. Latest test-day lost: ${pts[pts.length - 1][1]}%.`;
+  }
+  const svg = $("chart"), W = svg.clientWidth || 600, H = 220, L = 40, B = 26, r = cur();
+  const base = r && r.baselines ? [["do nothing", r.baselines["Do nothing"].lost_pct], ["forecast rule", r.baselines["Forecast rule"].lost_pct]] : [];
+  const ymax = Math.max(5, ...pts.map(p => p[1]), ...base.map(b => b[1])) * 1.1;
+  const x = e => L + (W - L - 10) * e / total, y = v => 10 + (H - B - 10) * (1 - v / ymax);
+  const css = getComputedStyle(document.body), ink = css.color;
+  let s = `<line x1="${L}" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="${ink}" stroke-opacity=".25"/>`;
+  for (let v = 0; v <= ymax; v += ymax > 25 ? 10 : 5) s += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${ink}" fill-opacity=".6">${v}%</text>`;
+  base.forEach(([n, v]) => s += `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="${ink}" stroke-opacity=".5" stroke-dasharray="4 3"/><text x="${W - 12}" y="${y(v) - 5}" text-anchor="end" font-size="12" fill="${ink}" fill-opacity=".7">${n}</text>`);
+  if (pts.length) s += `<polyline fill="none" stroke="#ff6f59" stroke-width="2.5" points="${pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ")}"/>`;
+  s += `<text x="${L}" y="${H - 6}" font-size="12" fill="${ink}" fill-opacity=".6">0</text><text x="${W - 10}" y="${H - 6}" text-anchor="end" font-size="12" fill="${ink}" fill-opacity=".6">${total.toLocaleString()} episodes</text>`;
+  s += `<text x="${L + 6}" y="22" font-size="12" fill="${ink}" fill-opacity=".7">customers lost on test days (agent in coral)</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+}
+
+async function fetchNet(){
+  const r = cur(); if (!r) { NET = null; return drawNet(); }
+  try { const n = await (await fetch(`/api/net?run=${encodeURIComponent(r.run)}`)).json(); if (n.run === runId()) { NET = n.source ? n : null; drawNet(); } } catch {}
+}
+// the network: every input, the most connected units of the other layers, strongest links coloured by weight
+function drawNet(){
+  const sz = shape(), svg = $("net");
+  if (!sz){ svg.innerHTML = ""; $("arch").textContent = "Network: check the hidden layers"; return; }
+  const live = NET && NET.sizes.join() === sz.join() ? NET : null;
+  $("arch").textContent = `${sz[0]} inputs → ${sz.slice(1, -1).join(" → ")} → ${sz[sz.length - 1]} outputs · ${nWeights(sz).toLocaleString()} weights`;
+  const src = $("netsrc");
+  if (live){ src.textContent = live.source === "live" ? `Live weights, episode ${(live.episode || 0).toLocaleString()}` : "Trained weights"; src.className = "pill " + (live.source === "live" ? "run" : "done"); }
+  else { src.textContent = "Shape preview"; src.className = "pill"; }
+  const W = svg.clientWidth || 700, H = 460, top = 34, bot = 22, Lm = 64, Rm = 112;
+  const ink = getComputedStyle(document.body).color, n = sz.length;
+  const cols = sz.map((size, k) => {
+    const idx = live ? live.layers[k].shown : Array.from({length: k === 0 ? size : Math.min(size, 14)}, (_, i) => i);
+    return {size, idx, labels: live ? live.layers[k].labels : null};
+  });
+  const x = k => Lm + (W - Lm - Rm) * k / (n - 1);
+  const ys = col => { const m = col.idx.length, gap = (H - top - bot) / Math.max(m, 1); return col.idx.map((_, i) => top + gap * (i + 0.5) + (col === cols[0] && i >= 24 ? 6 : 0)); };
+  const Y = cols.map(ys);
+  let s = "";
+  // connections
+  if (live) for (const [k, i, j, w] of live.edges){
+    const a = Math.abs(w);
+    s += `<line x1="${x(k - 1)}" y1="${Y[k - 1][i]}" x2="${x(k)}" y2="${Y[k][j]}" stroke="${w > 0 ? "#257de0" : "#ff6f59"}" stroke-opacity="${(0.15 + 0.7 * a).toFixed(2)}" stroke-width="${(0.4 + 2.6 * a).toFixed(2)}"/>`;
+  }
+  else for (let k = 1; k < n; k++) for (const ya of Y[k - 1]) for (const yb of Y[k]) s += `<line x1="${x(k - 1)}" y1="${ya}" x2="${x(k)}" y2="${yb}" stroke="${ink}" stroke-opacity=".05"/>`;
+  // units, column titles, "+N more"
+  cols.forEach((c, k) => {
+    const title = k === 0 ? `Inputs (${c.size})` : k === n - 1 ? `Outputs (${c.size})` : `Hidden ${k} (${c.size})`;
+    s += `<text x="${x(k)}" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="${ink}">${title}</text>`;
+    Y[k].forEach((yy, i) => s += `<circle cx="${x(k)}" cy="${yy}" r="${k === 0 ? 3.2 : 5.5}" fill="${k === 0 && i < 24 ? "#9fb2ab" : k === 0 ? "#00463c" : k === n - 1 ? "#ff6f59" : "#00463c"}" stroke="var(--bg)" stroke-width="1"/>`);
+    if (c.size > c.idx.length) s += `<text x="${x(k)}" y="${H - 4}" text-anchor="middle" font-size="11" fill="${ink}" fill-opacity=".65">+${(c.size - c.idx.length).toLocaleString()} more</text>`;
+  });
+  // input labels: a few hours, every zone's bike count
+  [0, 6, 12, 18].forEach(h => s += `<text x="${x(0) - 8}" y="${Y[0][h] + 4}" text-anchor="end" font-size="11" fill="${ink}" fill-opacity=".7">${String(h).padStart(2, "0")}:00</text>`);
+  const codes = live ? live.zones.codes : Array.from({length: sz[0] - 24}, (_, i) => `Z${i + 1}`);
+  codes.forEach((c, i) => { if (sz[0] - 24 <= 12 || i % 2 === 0) s += `<text x="${x(0) - 8}" y="${Y[0][24 + i] + 4}" text-anchor="end" font-size="11" fill="${ink}">${esc(c)}</text>`; });
+  s += `<text x="${x(0) - 8}" y="${top - 4}" text-anchor="end" font-size="10" fill="${ink}" fill-opacity=".6">hour</text>`;
+  s += `<text x="${x(0) - 8}" y="${Y[0][24] - 9}" text-anchor="end" font-size="10" fill="${ink}" fill-opacity=".6">bikes</text>`;
+  // output labels
+  if (live) Y[n - 1].forEach((yy, i) => s += `<text x="${x(n - 1) + 10}" y="${yy + 4}" font-size="11" fill="${ink}">${esc(live.layers[n - 1].labels[i])}</text>`);
+  else s += `<text x="${x(n - 1) + 10}" y="${Y[n - 1][0] + 4}" font-size="11" fill="${ink}">stay</text><text x="${x(n - 1) + 10}" y="${Y[n - 1][1] + 4}" font-size="11" fill="${ink}">moves…</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const legend = live && live.zones.codes.join() !== live.zones.labels.join() ? " Zones: " + live.zones.codes.map((c, i) => `${c} ${live.zones.labels[i]}`).join(", ") + "." : "";
+  $("netnote").textContent = live
+    ? `Inputs: the hour (grey, one switched on) and bikes per zone (green). Outputs: one Q-value per action (coral). Lines show each unit's ${5} strongest incoming weights among the ${14} most connected units per layer: blue positive, coral negative, thicker stronger.${legend}`
+    : (cur() && cur().files["dqn.npz"] ? "This shape differs from the trained network, so no weights are shown. Train with it to see them." : "Not trained yet. The picture fills with real weights during and after training.");
+}
+
+async function loadRuns(){ D = await (await fetch("/api/runs")).json(); fillSelect(); render(); }
+function fillSelect(){
+  const keep = runId();
+  $("runsel").innerHTML = `<option value="">New run (set the size in step 1)</option>` + D.runs.map(r => `<option value="${esc(r.run)}">${esc(r.run)}: ${r.config.zones} zones, ${r.config.bikes} bikes${r.files["dqn.npz"] ? ", trained" : ""}</option>`).join("");
+  $("runsel").value = D.runs.some(r => r.run === keep) ? keep : "";
+}
+function selectRun(id){
+  const r = D.runs.find(x => x.run === id); if (!r) return;
+  $("zones").value = r.config.zones; $("bikes").value = r.config.bikes; $("move").value = r.config.move_size;
+  if (r.train_config){ $("episodes").value = r.train_config.episodes; $("hidden").value = [].concat(r.train_config.hidden).join(", "); $("lr").value = r.train_config.lr; }
+  NET = null; render(); fetchNet();
+}
+
+async function poll(){
+  try { J = await (await fetch("/api/job")).json(); } catch { return; }
+  const key = `${J.step}|${J.run}|${J.running}`;
+  if (key !== lastJobKey){ lastJobKey = key; if (!J.running) { await loadRuns(); fetchNet(); if (J.step === "prepare" && !J.returncode) { $("runsel").value = J.run; selectRun(J.run); } } }
+  if (J.running && J.step === "train" && J.run === runId() && ++netTick % 3 === 0) fetchNet();
+  render();
+  clearTimeout(polling); polling = setTimeout(poll, J.running ? 1500 : 5000);
+}
+
+async function run(step, params){
+  $("msg").textContent = "";
+  const res = await fetch(`/api/run/${step}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(params)});
+  const out = await res.json();
+  if (out.error){ $("msg").textContent = out.error; return; }
+  J = out; poll();
+}
+
+$("runsel").addEventListener("change", e => e.target.value && selectRun(e.target.value));
+["zones", "episodes", "hidden", "lr", "move"].forEach(id => $(id).addEventListener("input", () => { $("runsel").value = cur() ? runId() : ""; render(); }));
+$("bikes").addEventListener("input", () => { $("move").value = defMove(+$("bikes").value || 26); $("runsel").value = cur() ? runId() : ""; render(); });
+$("b1").addEventListener("click", () => run("prepare", {zones: +$("zones").value, bikes: +$("bikes").value, move: +$("move").value}));
+$("b2").addEventListener("click", () => run("baselines", {run: runId()}));
+$("b3").addEventListener("click", () => run("train", {run: runId(), episodes: +$("episodes").value, hidden: (layers() || []).join(","), lr: +$("lr").value}));
+$("b4").addEventListener("click", () => run("evaluate", {run: runId()}));
+$("b5").addEventListener("click", () => run("export", {run: runId()}));
+document.querySelectorAll(".preset").forEach(b => b.addEventListener("click", () => { $("hidden").value = b.dataset.l; render(); }));
+$("stop").addEventListener("click", async () => { await fetch("/api/stop", {method: "POST", body: "{}"}); poll(); });
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "Copied"; } catch { b.textContent = "Select and copy"; }
+  setTimeout(() => b.textContent = "Copy", 1500);
+});
+const ro = new ResizeObserver(drawCurve); ro.observe($("chart"));
+const ro2 = new ResizeObserver(drawNet); ro2.observe($("net"));
+
+loadRuns().then(() => { if (D.runs.length && !cur()) { const t = D.runs.find(r => r.files["dqn.npz"]) || D.runs[0]; $("runsel").value = t.run; selectRun(t.run); } else fetchNet(); poll(); });
+}
+</script>
+</body>
+</html>

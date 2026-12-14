@@ -1,0 +1,23 @@
+{
+  "Do nothing": {
+    "lost_pct": 14.98,
+    "moved": 0.0,
+    "net": 63.99,
+    "served": 63.99,
+    "lost": 11.28
+  },
+  "Random": {
+    "lost_pct": 20.81,
+    "moved": 22.07,
+    "net": 55.71,
+    "served": 60.12,
+    "lost": 15.8
+  },
+  "Forecast rule": {
+    "lost_pct": 4.18,
+    "moved": 6.52,
+    "net": 71.15,
+    "served": 72.46,
+    "lost": 3.16
+  }
+}

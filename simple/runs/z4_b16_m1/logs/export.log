@@ -1,0 +1,3 @@
+$ .venv/bin/python pipeline.py export --run z4_b16_m1
+wrote runs/z4_b16_m1/model.json
+open it: http://localhost:8766/viewer/?model=/runs/z4_b16_m1/model.json  (with app/server.py running)

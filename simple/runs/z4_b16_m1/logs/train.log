@@ -1,0 +1,12 @@
+$ .venv/bin/python pipeline.py train --run z4_b16_m1 --episodes 2000 --hidden 256,128,64 --lr 0.0005
+Training z4_b16_m1: 2000 episodes, network 28 -> 256 -> 128 -> 64 -> 13 (49,421 weights), lr 0.0005
+ep    250 | eps 0.80 | train reward  -23.0 | loss 0.361 | test (greedy): net rentals  68.6, lost  6.3%, moved 19.7 |   10s
+ep    500 | eps 0.59 | train reward  -17.3 | loss 0.298 | test (greedy): net rentals  71.0, lost  5.1%, moved 10.1 |   27s
+ep    750 | eps 0.39 | train reward  -12.8 | loss 0.267 | test (greedy): net rentals  70.5, lost  5.6%, moved 10.0 |   47s
+ep   1000 | eps 0.18 | train reward  -10.8 | loss 0.250 | test (greedy): net rentals  69.9, lost  6.6%, moved  7.7 |   68s
+ep   1250 | eps 0.02 | train reward   -7.8 | loss 0.227 | test (greedy): net rentals  70.1, lost  7.0%, moved  6.5 |   86s
+ep   1500 | eps 0.02 | train reward   -7.1 | loss 0.215 | test (greedy): net rentals  70.4, lost  6.6%, moved  7.3 |  105s
+ep   1750 | eps 0.02 | train reward   -6.4 | loss 0.202 | test (greedy): net rentals  71.8, lost  4.9%, moved  7.6 |  124s
+ep   2000 | eps 0.02 | train reward   -6.7 | loss 0.192 | test (greedy): net rentals  70.9, lost  5.9%, moved  7.2 |  143s
+wrote runs/z4_b16_m1/dqn.npz and runs/z4_b16_m1/training_log.npz
+wrote runs/z4_b16_m1/train_config.json
