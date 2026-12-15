@@ -1,0 +1,30 @@
+{
+  "random": {
+    "win": 1.0,
+    "draw": 0.0,
+    "loss": 0.0,
+    "seeds": 26.8,
+    "games": 400
+  },
+  "greedy": {
+    "win": 0.94,
+    "draw": 0.02,
+    "loss": 0.05,
+    "seeds": 25.5,
+    "games": 400
+  },
+  "minimax2": {
+    "win": 0.53,
+    "draw": 0.04,
+    "loss": 0.42,
+    "seeds": 18.8,
+    "games": 400
+  },
+  "minimax4": {
+    "win": 0.27,
+    "draw": 0.04,
+    "loss": 0.69,
+    "seeds": 15.0,
+    "games": 100
+  }
+}

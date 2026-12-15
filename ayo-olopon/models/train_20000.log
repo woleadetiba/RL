@@ -1,0 +1,30 @@
+Self-play DQN: 20,000 games, network 39 -> [128, 128] -> 6
+
+game   1000 | eps 0.91 | loss 0.0153 |  88.7 moves/game | win/loss vs random 100%/  0% | vs greedy  62%/ 32% | vs minimax2   5%/ 94% |    56s
+game   2000 | eps 0.81 | loss 0.0095 |  88.3 moves/game | win/loss vs random  98%/  1% | vs greedy  71%/ 22% | vs minimax2   3%/ 97% |    98s
+game   3000 | eps 0.72 | loss 0.0104 |  86.6 moves/game | win/loss vs random  99%/  0% | vs greedy  80%/ 16% | vs minimax2  11%/ 88% |   131s
+game   4000 | eps 0.62 | loss 0.0104 |  93.2 moves/game | win/loss vs random 100%/  0% | vs greedy  85%/ 14% | vs minimax2  20%/ 74% |   167s
+game   5000 | eps 0.53 | loss 0.0106 |  92.8 moves/game | win/loss vs random 100%/  0% | vs greedy  96%/  3% | vs minimax2  21%/ 73% |   203s
+game   6000 | eps 0.43 | loss 0.0107 |  96.5 moves/game | win/loss vs random  98%/  0% | vs greedy  93%/  7% | vs minimax2  27%/ 65% |   242s
+game   7000 | eps 0.34 | loss 0.0108 |  94.0 moves/game | win/loss vs random 100%/  0% | vs greedy  89%/  7% | vs minimax2  36%/ 58% |   278s
+game   8000 | eps 0.24 | loss 0.0105 |  97.9 moves/game | win/loss vs random 100%/  0% | vs greedy  90%/  8% | vs minimax2  38%/ 56% |   317s
+game   9000 | eps 0.15 | loss 0.0106 |  98.7 moves/game | win/loss vs random 100%/  0% | vs greedy  94%/  6% | vs minimax2  44%/ 53% |   357s
+game  10000 | eps 0.05 | loss 0.0107 | 108.6 moves/game | win/loss vs random 100%/  0% | vs greedy  87%/ 11% | vs minimax2  31%/ 65% |   401s
+game  11000 | eps 0.05 | loss 0.0099 | 108.1 moves/game | win/loss vs random 100%/  0% | vs greedy  94%/  5% | vs minimax2  52%/ 43% |   447s
+game  12000 | eps 0.05 | loss 0.0096 | 106.3 moves/game | win/loss vs random 100%/  0% | vs greedy  91%/  8% | vs minimax2  29%/ 61% |   489s
+game  13000 | eps 0.05 | loss 0.0100 | 108.7 moves/game | win/loss vs random 100%/  0% | vs greedy  90%/  8% | vs minimax2  43%/ 51% |   533s
+game  14000 | eps 0.05 | loss 0.0098 | 104.1 moves/game | win/loss vs random 100%/  0% | vs greedy  92%/  8% | vs minimax2  45%/ 51% |   575s
+game  15000 | eps 0.05 | loss 0.0097 | 105.1 moves/game | win/loss vs random 100%/  0% | vs greedy  91%/  5% | vs minimax2  51%/ 45% |   625s
+game  16000 | eps 0.05 | loss 0.0099 | 103.0 moves/game | win/loss vs random 100%/  0% | vs greedy  94%/  5% | vs minimax2  51%/ 44% |   676s
+game  17000 | eps 0.05 | loss 0.0099 | 105.0 moves/game | win/loss vs random 100%/  0% | vs greedy  98%/  1% | vs minimax2  51%/ 40% |   721s
+game  18000 | eps 0.05 | loss 0.0098 | 107.3 moves/game | win/loss vs random 100%/  0% | vs greedy  98%/  1% | vs minimax2  59%/ 36% |   764s
+game  19000 | eps 0.05 | loss 0.0100 | 108.9 moves/game | win/loss vs random 100%/  0% | vs greedy  94%/  5% | vs minimax2  47%/ 43% |   811s
+game  20000 | eps 0.05 | loss 0.0098 | 104.3 moves/game | win/loss vs random 100%/  0% | vs greedy  95%/  3% | vs minimax2  52%/ 42% |   851s
+
+Saved models/dqn.npz and models/dqn_training_log.npz
+
+Final evaluation (400 games each, alternating who starts):
+  DQN vs random   : win 100%  draw   0%  loss   0%  | avg seeds 26.8
+  DQN vs greedy   : win  94%  draw   2%  loss   5%  | avg seeds 25.5
+  DQN vs minimax2 : win  53%  draw   4%  loss  42%  | avg seeds 18.8
+  DQN vs minimax4 : win  27%  draw   4%  loss  69%  | avg seeds 15.0

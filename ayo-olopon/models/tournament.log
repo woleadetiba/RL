@@ -1,0 +1,42 @@
+8 players, 560 games, 0.5s per move for search players, 12 cores
+
+random        vs greedy       : win   0%  draw   0%  loss 100%  | seeds  5.8 - 26.5
+random        vs minimax2     : win   0%  draw   0%  loss 100%  | seeds  2.5 - 25.8
+random        vs minimax4     : win   0%  draw   0%  loss 100%  | seeds  2.9 - 26.8
+random        vs dqn          : win   0%  draw   0%  loss 100%  | seeds  5.8 - 26.9
+random        vs search       : win   0%  draw   0%  loss 100%  | seeds  2.4 - 27.1
+random        vs value        : win   0%  draw   0%  loss 100%  | seeds  2.2 - 29.1
+random        vs search+value : win   0%  draw   0%  loss 100%  | seeds  1.6 - 26.0
+greedy        vs minimax2     : win   0%  draw   0%  loss 100%  | seeds  6.9 - 25.6
+greedy        vs minimax4     : win   0%  draw   0%  loss 100%  | seeds  9.9 - 26.8
+greedy        vs dqn          : win   5%  draw   5%  loss  90%  | seeds 13.4 - 25.8
+greedy        vs search       : win   0%  draw   0%  loss 100%  | seeds  8.0 - 26.2
+greedy        vs value        : win   0%  draw   0%  loss 100%  | seeds  6.3 - 28.1
+greedy        vs search+value : win   0%  draw   0%  loss 100%  | seeds  7.2 - 26.4
+minimax2      vs minimax4     : win  20%  draw   5%  loss  75%  | seeds 16.8 - 23.6
+minimax2      vs dqn          : win  50%  draw   0%  loss  50%  | seeds 22.2 - 17.4
+minimax2      vs search       : win   0%  draw   0%  loss 100%  | seeds  7.9 - 26.6
+minimax2      vs value        : win  10%  draw   0%  loss  90%  | seeds 10.1 - 25.9
+minimax2      vs search+value : win   0%  draw   0%  loss 100%  | seeds  7.9 - 25.9
+minimax4      vs dqn          : win  75%  draw   5%  loss  20%  | seeds 25.1 - 14.3
+minimax4      vs search       : win   0%  draw  10%  loss  90%  | seeds 11.7 - 25.8
+minimax4      vs value        : win  10%  draw   0%  loss  90%  | seeds 11.8 - 25.8
+minimax4      vs search+value : win   0%  draw   0%  loss 100%  | seeds  9.4 - 25.7
+dqn           vs search       : win   5%  draw   0%  loss  95%  | seeds 11.0 - 25.8
+dqn           vs value        : win   0%  draw   0%  loss 100%  | seeds  5.5 - 27.0
+dqn           vs search+value : win   0%  draw   0%  loss 100%  | seeds  8.1 - 26.0
+search        vs value        : win  70%  draw   0%  loss  30%  | seeds 22.4 - 17.6
+search        vs search+value : win   0%  draw   0%  loss 100%  | seeds 14.0 - 25.9
+value         vs search+value : win   0%  draw   0%  loss 100%  | seeds  8.3 - 26.1
+
+Ranking (win = 1, draw = ½):
+  1. search+value  100.0% of points over 140 games
+  2. search        80.0% of points over 140 games
+  3. value         72.9% of points over 140 games
+  4. minimax4      52.9% of points over 140 games
+  5. minimax2      40.4% of points over 140 games
+  6. dqn           38.6% of points over 140 games
+  7. greedy        15.4% of points over 140 games
+  8. random         0.0% of points over 140 games
+
+saved /Users/oluwoleadetiba/Projects/RL/ayo-olopon/models/tournament.json (257s)

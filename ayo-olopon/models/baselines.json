@@ -1,0 +1,56 @@
+[
+  {
+    "player": "greedy",
+    "opponent": "random",
+    "win": 0.92,
+    "draw": 0.01,
+    "loss": 0.07,
+    "seeds": 25.64,
+    "games": 100
+  },
+  {
+    "player": "minimax2",
+    "opponent": "random",
+    "win": 1.0,
+    "draw": 0.0,
+    "loss": 0.0,
+    "seeds": 26.29,
+    "games": 100
+  },
+  {
+    "player": "minimax4",
+    "opponent": "random",
+    "win": 1.0,
+    "draw": 0.0,
+    "loss": 0.0,
+    "seeds": 27.27,
+    "games": 100
+  },
+  {
+    "player": "minimax2",
+    "opponent": "greedy",
+    "win": 1.0,
+    "draw": 0.0,
+    "loss": 0.0,
+    "seeds": 26.04,
+    "games": 100
+  },
+  {
+    "player": "minimax4",
+    "opponent": "greedy",
+    "win": 1.0,
+    "draw": 0.0,
+    "loss": 0.0,
+    "seeds": 26.48,
+    "games": 100
+  },
+  {
+    "player": "minimax4",
+    "opponent": "minimax2",
+    "win": 0.73,
+    "draw": 0.08,
+    "loss": 0.19,
+    "seeds": 24.76,
+    "games": 100
+  }
+]
