@@ -1,0 +1,29 @@
+{
+  "games": 10000,
+  "features": 51,
+  "hidden": [
+    128,
+    64
+  ],
+  "leak": 0.05,
+  "lr": 0.0003,
+  "batch": 64,
+  "buffer": 60000,
+  "warmup": 3000,
+  "train_every": 2,
+  "target_sync": 1000,
+  "eps_start": 0.3,
+  "eps_end": 0.02,
+  "eps_decay_frac": 0.6,
+  "win_bonus": 1.0,
+  "teacher_frac": 0.4,
+  "teachers": [
+    "greedy",
+    "minimax2",
+    "search 0.03s"
+  ],
+  "eval_every": 1000,
+  "eval_games": 60,
+  "seed": 0,
+  "train_seconds": 3205
+}

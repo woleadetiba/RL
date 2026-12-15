@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayò Ọlọ́pọ́n</title>
+<style>
+  :root {
+    --bg: #f3ede3; --ink: #2b211a; --muted: #7a6a5c; --line: #e0d5c5; --card: #fffaf3;
+    --wood1: #9a6534; --wood2: #6f431f; --pit: #4a2c14; --accent: #b4532a; --good: #2f7d4f; --bad: #b23a3a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--muted); }
+
+  .controls { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; background: var(--card);
+              border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; }
+  .controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted);
+                    font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  select, button { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid #cdbfac; background: #fff; color: var(--ink); }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; cursor: pointer; }
+  button.primary:hover { filter: brightness(1.08); }
+  .check { flex-direction: row !important; align-items: center; text-transform: none !important;
+           font-size: 14px !important; color: var(--ink) !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+
+  .status { font-size: 18px; font-weight: 600; min-height: 28px; margin: 4px 0 12px; text-align: center; }
+  .status .sub { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+  /* ---------- board ---------- */
+  .board { display: grid; grid-template-columns: 96px 1fr 96px; gap: 14px; align-items: stretch;
+           background: linear-gradient(160deg, var(--wood1), var(--wood2)); border-radius: 26px; padding: 18px;
+           box-shadow: 0 14px 30px rgba(60, 30, 10, .28), inset 0 2px 0 rgba(255,255,255,.15); }
+  .store { border-radius: 40px; background: radial-gradient(ellipse at 50% 40%, #5b371a, var(--pit));
+           box-shadow: inset 0 6px 14px rgba(0,0,0,.55); display: flex; flex-direction: column; align-items: center;
+           justify-content: center; color: #f6e7cf; position: relative; overflow: hidden; }
+  .store .num { font-size: 34px; font-weight: 700; position: relative; z-index: 1; text-shadow: 0 1px 3px #000; }
+  .store .who { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; opacity: .8; position: relative; z-index: 1; }
+  .store.win .num { color: #ffd27a; }
+  .rows { display: grid; grid-template-rows: auto auto auto; gap: 8px; }
+  .row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .labels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; text-align: center;
+            color: #f1dcc0; font-size: 11px; opacity: .75; letter-spacing: .05em; }
+  .labels { margin-top: 12px; }
+  .divider { height: 2px; background: rgba(0,0,0,.18); border-radius: 2px; margin: 2px 6px; }
+  .pit { aspect-ratio: 1; border-radius: 50%; position: relative;
+         background: radial-gradient(circle at 50% 38%, #5e3a1b, var(--pit) 70%);
+         box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.12); transition: box-shadow .15s, transform .15s; }
+  .pit .count { position: absolute; left: 50%; bottom: -2px; transform: translate(-50%, 50%); z-index: 2;
+                background: #2a180a; color: #f6e7cf; font-size: 12px; font-weight: 700; min-width: 24px;
+                padding: 1px 6px; border-radius: 10px; text-align: center; border: 1px solid rgba(255,255,255,.15); }
+  .top .pit .count { bottom: auto; top: -2px; transform: translate(-50%, -50%); }
+  .seed { position: absolute; width: 15%; height: 15%; border-radius: 50%;
+          background: radial-gradient(circle at 35% 30%, #f1ebe0, #a99c86 60%, #6f6555);
+          box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: translate(-50%, -50%); }
+  .pit.playable { cursor: pointer; box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 0 0 3px #f3c27a; }
+  .pit.playable:hover { transform: translateY(-2px); box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 0 0 4px #ffd89a; }
+  .pit.source { box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 0 0 4px #fff; }
+  .pit.drop { box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 0 0 3px rgba(255,255,255,.55); }
+  .pit.capture { box-shadow: inset 0 7px 14px rgba(0,0,0,.6), 0 0 0 5px #ff6b4a; transform: scale(1.05); }
+
+  .qrow { display: grid; grid-template-columns: 96px 1fr 96px; gap: 14px; margin-top: 10px; }
+  .qcells { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 0 18px; }
+  .q { text-align: center; font-size: 12px; color: var(--muted); }
+  .q .bar { height: 6px; border-radius: 3px; background: var(--line); margin: 4px auto 2px; width: 80%; overflow: hidden; }
+  .q .bar i { display: block; height: 100%; background: var(--muted); }
+  .q.best { color: var(--good); font-weight: 700; }
+  .q.best .bar i { background: var(--good); }
+  .qlabel { font-size: 12px; color: var(--muted); align-self: center; text-align: right; }
+
+  .below { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; margin-top: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 8px; }
+  #log { max-height: 230px; overflow: auto; font-size: 13px; margin: 0; padding-left: 22px; }
+  #log li { padding: 2px 0; }
+  #log .cap { color: var(--accent); font-weight: 600; }
+  .rules { font-size: 13.5px; margin: 0; padding-left: 18px; }
+  .rules li { margin-bottom: 4px; }
+  .err { color: var(--bad); font-size: 13px; }
+  @media (max-width: 720px) {
+    .board, .qrow { grid-template-columns: 56px 1fr 56px; gap: 8px; padding: 10px; }
+    .row, .labels, .qcells { gap: 6px; }
+    .store .num { font-size: 22px; }
+    .below { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="learn.css?v=4">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ayò Ọlọ́pọ́n</h1>
+    <p>Capture 2s and 3s. First to 25 seeds wins.</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="on" data-tab="play">Play</button>
+    <button data-tab="learn">How it learns</button>
+  </nav>
+
+  <div id="tab-play">
+  <div class="controls">
+    <label>Opponent
+      <select id="agent">
+      </select>
+    </label>
+    <label>You play
+      <select id="first">
+        <option value="0">First</option>
+        <option value="1">Second</option>
+      </select>
+    </label>
+    <label>Speed
+      <select id="speed">
+        <option value="260">Slow</option>
+        <option value="140" selected>Normal</option>
+        <option value="50">Fast</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="showq"> Show what the DQN thinks of your moves</label>
+    <button class="primary" id="new">New game</button>
+  </div>
+
+  <div class="status" id="status">&nbsp;</div>
+
+  <div class="board">
+    <div class="store" id="store-opp"><span class="num">0</span><span class="who" id="opp-name">Opponent</span></div>
+    <div class="rows">
+      <div class="row top" id="row-top"></div>
+      <div class="divider"></div>
+      <div class="row bottom" id="row-bottom"></div>
+      <div class="labels" id="labels"></div>
+    </div>
+    <div class="store" id="store-me"><span class="num">0</span><span class="who">You</span></div>
+  </div>
+  <div class="qrow" id="qrow" hidden>
+    <div></div>
+    <div class="qcells" id="qcells"></div>
+    <div class="qlabel">higher = better for you</div>
+  </div>
+
+  <div class="below">
+    <div class="card">
+      <h2>Moves</h2>
+      <ol id="log"></ol>
+    </div>
+    <div class="card">
+      <h2>Rules</h2>
+      <ul class="rules">
+        <li>Click one of your pits (bottom row). Its seeds are sown one per pit, <b>counter-clockwise</b>: left to right along your row, then right to left along the top.</li>
+        <li>12 or more seeds go all the way round and skip the pit they came from.</li>
+        <li>If your <b>last seed</b> makes an opponent's pit <b>2 or 3</b>, you take it, plus the pits before it on their side that also hold 2 or 3.</li>
+        <li>A move that would take <b>all</b> of their seeds captures nothing.</li>
+        <li>If your opponent has no seeds, you must give them some if you can.</li>
+        <li>If nobody can move, or 100 moves pass without a capture, each player keeps the seeds on their own side.</li>
+      </ul>
+    </div>
+  </div>
+  </div>
+
+  <div id="tab-learn" hidden>
+    <div class="learn">
+      <nav class="model-nav" id="model-nav"></nav>
+      <div id="model-page"></div>
+    </div>
+  </div>
+</main>
+
+<script>
+const PITS = 6;
+const $ = (id) => document.getElementById(id);
+let state, human, busy = false, gameId = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const speed = () => +$("speed").value;
+const agentName = () => $("agent").selectedOptions[0].text.split(" (")[0].split(",")[0];
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+// the human's pits are always the bottom row, left to right; the opponent's are the top row, right to left
+const bottomIdx = () => [...Array(PITS).keys()].map((i) => PITS * human + i);
+const topIdx = () => [...Array(PITS).keys()].map((i) => PITS * (1 - human) + (PITS - 1 - i));
+
+// seed positions inside a pit: a sunflower spiral, so any count looks natural
+function seedSpots(n) {
+  const shown = Math.min(n, 30), out = [];
+  for (let k = 0; k < shown; k++) {
+    const r = 33 * Math.sqrt((k + 0.5) / Math.max(shown, 6)), a = k * 2.39996;
+    out.push([50 + r * Math.cos(a), 47 + r * Math.sin(a)]);
+  }
+  return out;
+}
+
+function buildBoard() {
+  for (const [rowId, idx] of [["row-top", topIdx()], ["row-bottom", bottomIdx()]]) {
+    const row = $(rowId); row.innerHTML = "";
+    for (const i of idx) {
+      const pit = document.createElement("div");
+      pit.className = "pit"; pit.dataset.i = i; pit.id = "pit-" + i;
+      pit.innerHTML = '<div class="seeds"></div><span class="count">0</span>';
+      if (rowId === "row-bottom") pit.addEventListener("click", () => humanMove(i - PITS * human));
+      row.appendChild(pit);
+    }
+  }
+  $("labels").innerHTML = [1, 2, 3, 4, 5, 6].map((k) => `<span>pit ${k}</span>`).join("");
+  $("qcells").innerHTML = [...Array(PITS).keys()].map((i) => `<div class="q" id="q-${i}">&nbsp;</div>`).join("");
+}
+
+function drawPit(i, n) {
+  const pit = $("pit-" + i);
+  pit.querySelector(".count").textContent = n;
+  pit.querySelector(".seeds").innerHTML = seedSpots(n)
+    .map(([x, y]) => `<span class="seed" style="left:${x}%;top:${y}%"></span>`).join("");
+}
+
+function drawBoard(board, scores) {
+  board.forEach((n, i) => drawPit(i, n));
+  $("store-me").querySelector(".num").textContent = scores[human];
+  $("store-opp").querySelector(".num").textContent = scores[1 - human];
+}
+
+function clearMarks() {
+  document.querySelectorAll(".pit").forEach((p) => p.classList.remove("playable", "source", "drop", "capture"));
+}
+
+function setStatus(main, sub = "") {
+  $("status").innerHTML = main + (sub ? `<span class="sub">${sub}</span>` : "");
+}
+
+function log(mover, res) {
+  const who = mover === human ? "You" : agentName();
+  const li = document.createElement("li");
+  li.innerHTML = `${who}: pit ${res.action + 1}` + (res.gained ? ` <span class="cap">captures ${res.gained}</span>` : "");
+  $("log").appendChild(li);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+async function animate(res) {
+  // replay the move seed by seed from the position before it; scores update when it finishes
+  const board = res.before.slice(), src = PITS * res.mover + res.action;
+  clearMarks();
+  $("pit-" + src).classList.add("source");
+  board[src] = 0; drawPit(src, 0);
+  await sleep(speed());
+  for (const p of res.path) {
+    board[p] += 1; drawPit(p, board[p]);
+    $("pit-" + p).classList.add("drop");
+    await sleep(speed());
+    $("pit-" + p).classList.remove("drop");
+  }
+  if (res.captured.length) {
+    res.captured.forEach((p) => $("pit-" + p).classList.add("capture"));
+    await sleep(500 + 2 * speed());
+    res.captured.forEach((p) => { board[p] = 0; drawPit(p, 0); });
+  }
+  $("pit-" + src).classList.remove("source");
+  clearMarks();
+}
+
+async function showQ() {
+  const on = $("showq").checked && state.to_move === human && !state.done;
+  $("qrow").hidden = !$("showq").checked;
+  for (let i = 0; i < PITS; i++) { $("q-" + i).className = "q"; $("q-" + i).innerHTML = "&nbsp;"; }
+  if (!on) return;
+  const id = gameId;
+  let q;
+  try { q = (await api("/api/qvalues", { state })).q; } catch (e) { return; }
+  if (id !== gameId || state.to_move !== human) return;
+  const vals = q.filter((v) => v !== null);
+  if (!vals.length) return;
+  const best = Math.max(...vals), lo = Math.min(...vals, -1), hi = Math.max(...vals, 1);
+  q.forEach((v, i) => {
+    if (v === null) return;
+    const el = $("q-" + i);
+    el.className = "q" + (v === best ? " best" : "");
+    const pct = (100 * (v - lo)) / (hi - lo);
+    el.innerHTML = `${v > 0 ? "+" : ""}${v.toFixed(2)}<div class="bar"><i style="width:${pct}%"></i></div>`;
+  });
+}
+
+function humanTurn() {
+  clearMarks();
+  state.legal.forEach((a) => $("pit-" + (PITS * human + a)).classList.add("playable"));
+  const opp = state.board.slice(PITS * (1 - human), PITS * (1 - human) + PITS).reduce((a, b) => a + b, 0);
+  setStatus("Your move", opp === 0 ? "Your opponent has no seeds: you must play a pit that reaches them." : "Click a highlighted pit.");
+  showQ();
+}
+
+async function play(action) {
+  const id = gameId, mover = state.to_move;
+  const res = await api("/api/step", { state, action });
+  if (id !== gameId) return;
+  await animate(res);
+  if (id !== gameId) return;
+  state = res.state;
+  drawBoard(state.board, state.scores);
+  log(mover, res);
+  next();
+}
+
+async function humanMove(a) {
+  if (busy || !state || state.done || state.to_move !== human || !state.legal.includes(a)) return;
+  busy = true;
+  try { await play(a); } catch (e) { setStatus(`<span class="err">${e.message}</span>`); } finally { busy = false; }
+}
+
+async function aiTurn() {
+  const id = gameId;
+  busy = true;
+  setStatus(`${agentName()} is thinking…`);
+  try {
+    const [{ action }] = await Promise.all([api("/api/ai", { state, agent: $("agent").value }), sleep(350)]);
+    if (id !== gameId) return;
+    $("pit-" + (PITS * state.to_move + action)).classList.add("source");
+    await sleep(250);
+    await play(action);
+  } catch (e) {
+    setStatus(`<span class="err">${e.message}</span>`);
+  } finally {
+    if (id === gameId) busy = false;
+  }
+}
+
+function next() {
+  $("store-me").classList.remove("win"); $("store-opp").classList.remove("win");
+  if (state.done) {
+    clearMarks(); showQ();
+    const me = state.scores[human], them = state.scores[1 - human];
+    const kept = state.board.every((n) => n === 0) && me + them === 48;
+    if (state.winner === human) $("store-me").classList.add("win");
+    if (state.winner === 1 - human) $("store-opp").classList.add("win");
+    const result = state.winner === -1 ? "Draw" : state.winner === human ? "You win!" : `${agentName()} wins`;
+    setStatus(`${result} ${me} – ${them}`, me < 25 && them < 25 && kept ? "No more captures possible: each player kept the seeds on their own side." : "");
+    return;
+  }
+  if (state.to_move === human) humanTurn();
+  else setTimeout(aiTurn, 0);
+}
+
+function newGame() {
+  gameId++;
+  busy = false;
+  human = +$("first").value;               // play first = player 0
+  state = { board: Array(12).fill(4), scores: [0, 0], to_move: 0, moves_since_capture: 0,
+            legal: [0, 1, 2, 3, 4, 5], done: false, winner: null };
+  $("opp-name").textContent = agentName();
+  $("log").innerHTML = "";
+  buildBoard();
+  drawBoard(state.board, state.scores);
+  next();
+}
+
+$("new").addEventListener("click", newGame);
+$("showq").addEventListener("change", showQ);
+fetch("/api/info").then((r) => r.json()).then((info) => {
+  // the server lists every available player, strongest first
+  $("agent").innerHTML = info.agents.map((a) => `<option value="${a.name}">${a.label}</option>`).join("");
+  newGame();
+});
+</script>
+<script src="refs.js?v=4"></script>
+<script src="learn.js?v=4"></script>
+</body>
+</html>

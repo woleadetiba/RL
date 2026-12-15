@@ -1,4 +1,4 @@
-# Virtual environments (any depth, incl. simple/.venv/)
+# Virtual environments (any depth, incl. bike-rental/.venv/)
 .venv/
 
 # Python bytecode
@@ -9,4 +9,4 @@ __pycache__/
 .DS_Store
 
 # Raw dataset (2.2 GB, too large for git)
-simple/data/Bike_NYC.pkl
+bike-rental/data/Bike_NYC.pkl
